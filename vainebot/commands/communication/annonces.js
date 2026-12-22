@@ -1,8 +1,9 @@
-const { EmbedBuilder, PermissionsBitField } = require('discord.js');
+const { PermissionsBitField } = require('discord.js');
+const { creerEmbed, succes, erreur, estSlash, repondre } = require('../../utils/embeds');
 
 module.exports = {
   name: 'annonce',
-  description: 'Affiche une annonce simple dans un embed',
+  description: 'Publie une annonce de la Taverne dans ce salon',
   options: [
     {
       name: 'message',
@@ -12,35 +13,24 @@ module.exports = {
     }
   ],
   async execute(ctx, args, client) {
-    const content = ctx.isCommand?.() ? ctx.options.getString('message') : args.join(' ');
+    const slash = estSlash(ctx);
+    const content = slash ? ctx.options.getString('message') : args.join(' ');
 
-    // --- Vérification Permissions ---
     if (!ctx.member.permissions.has(PermissionsBitField.Flags.ManageMessages)) {
-      return ctx.reply({ content: '❌ Tu n\'as pas la permission d\'utiliser cette commande.', ephemeral: true });
+      return repondre(ctx, erreur('Tu n\'as pas la permission de publier une annonce.'), { prive: true });
+    }
+    if (!content) {
+      return repondre(ctx, erreur('Il manque le texte : `v!annonce ton message`.'), { prive: true });
     }
 
-    // --- Construction de l'Embed Classique ---
-    const annoncedEmbed = new EmbedBuilder()
-      .setColor('#0099ff') // Bleu classique Discord
-      .setTitle('📢 Annonce')
-      .setDescription(content)
-      .setFooter({ 
-        text: `Par ${ctx.user?.tag || ctx.author.tag}`, 
-        iconURL: (ctx.user || ctx.author).displayAvatarURL() 
-      })
-      .setTimestamp();
+    const auteur = ctx.user || ctx.author;
+    const embed = creerEmbed('annonce')
+      .setAuthor({ name: `Par ${auteur.tag}`, iconURL: auteur.displayAvatarURL() })
+      .setTitle('📣 Annonce de la Taverne')
+      .setDescription(content);
 
-    // --- Envoi ---
-    try {
-      if (ctx.isCommand?.()) {
-        await ctx.reply({ content: 'Annonce envoyée !', ephemeral: true });
-        await ctx.channel.send({ embeds: [annoncedEmbed] });
-      } else {
-        if (ctx.deletable) await ctx.delete().catch(() => null);
-        await ctx.channel.send({ embeds: [annoncedEmbed] });
-      }
-    } catch (err) {
-      console.error(err);
-    }
+    await ctx.channel.send({ embeds: [embed] });
+    if (slash) await repondre(ctx, succes('Annonce publiée.'), { prive: true });
+    else if (ctx.deletable) await ctx.delete().catch(() => null);
   }
 };

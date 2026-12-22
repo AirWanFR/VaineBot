@@ -1,4 +1,5 @@
-const { EmbedBuilder, PermissionsBitField } = require('discord.js');
+const { PermissionsBitField } = require('discord.js');
+const { creerEmbed, erreur, repondre } = require('../../utils/embeds');
 
 module.exports = {
   name: 'reglement',
@@ -7,12 +8,11 @@ module.exports = {
   async execute(message, args, client) {
     // Vérifie si l'utilisateur a la permission de gérer les messages
     if (!message.member.permissions.has(PermissionsBitField.Flags.ManageMessages)) {
-      return message.reply('❌ Tu n\'as pas la permission de lancer le règlement.');
+      return repondre(message, erreur('Tu n\'as pas la permission d\'afficher le règlement.'), { prive: true });
     }
 
-    const embed = new EmbedBuilder()
-      .setTitle('🚀 Code de conduite — Le QG & Projets')
-      .setColor('#00FFFF') // Un cyan un peu plus électrique / tech
+    const embed = creerEmbed('annonce')
+      .setTitle('📜 Règlement de la Taverne')
       .setDescription(`
 Bienvenue ici ! Ce serveur, c'est notre espace à nous : à la fois notre salon pour **chill entre potes** et notre bureau pour **faire avancer mes projets**. 
 
@@ -45,9 +45,7 @@ Pour que tout le monde s'y retrouve et qu'on avance bien, on s'impose juste quel
 ---
 
 Bref, on est là pour kiffer, créer des trucs cool et avancer ensemble. Merci à tous de jouer le jeu ! 🛠️✨
-      `)
-      .setFooter({ text: 'Vainy • Règlement officiel' })
-      .setTimestamp();
+      `);
 
     await message.channel.send({ embeds: [embed] });
   }

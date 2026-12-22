@@ -1,4 +1,6 @@
-const { EmbedBuilder, PermissionFlagsBits } = require('discord.js');
+const { PermissionFlagsBits } = require('discord.js');
+const { creerEmbed, erreur, repondre } = require('../../utils/embeds');
+const { signalerErreur } = require('../../utils/logger');
 
 module.exports = {
   name: 'kick',
@@ -21,7 +23,7 @@ module.exports = {
     const isInteraction = typeof interaction.isCommand === 'function';
 
     if (!interaction.member.permissions.has(PermissionFlagsBits.KickMembers)) {
-      return interaction.reply({ content: '❌ Accès refusé : Vous n\'avez pas la permission d\'expulser des membres.', ephemeral: true });
+      return repondre(interaction, erreur('Tu n\'as pas la permission d\'expulser un membre.'), { prive: true });
     }
 
     let targetUser;
@@ -38,32 +40,29 @@ module.exports = {
     }
 
     if (!targetUser) {
-      return interaction.reply({ content: '❌ Veuillez mentionner un utilisateur à expulser (ex: v!kick @Pseudo raison).', ephemeral: true }).catch(() => null);
+      return repondre(interaction, erreur('Dis-moi qui expulser : `v!kick @Pseudo raison`.'), { prive: true }).catch(() => null);
     }
 
     const targetMember = await interaction.guild.members.fetch(targetUser.id).catch(() => null);
 
     if (!targetMember) {
-      return interaction.reply({ content: '❌ Utilisateur introuvable sur le serveur.', ephemeral: true });
+      return repondre(interaction, erreur('Je ne trouve pas ce membre sur le serveur.'), { prive: true });
     }
 
     if (!targetMember.kickable) {
-      return interaction.reply({ content: '❌ Impossible d\'expulser cet utilisateur (rôle supérieur ou permissions manquantes).', ephemeral: true });
+      return repondre(interaction, erreur('Je ne peux pas expulser ce membre. Son rôle est trop haut ou il me manque une permission.'), { prive: true });
     }
 
     try {
       await targetMember.kick(reason);
-      const embed = new EmbedBuilder()
-        .setColor('#eab308')
+      const embed = creerEmbed('succes')
         .setTitle('🔨 Expulsion')
-        .setDescription(`**${targetUser.tag}** a été expulsé.`)
-        .addFields({ name: 'Raison', value: reason })
-        .setFooter({ text: 'Vainy Moderation', iconURL: interaction.client.user.displayAvatarURL() });
+        .setDescription(`**${targetUser.tag}** a été raccompagné à la porte de la Taverne.`)
+        .addFields({ name: 'Raison', value: reason });
 
       await interaction.reply({ embeds: [embed] });
     } catch (error) {
-      console.error(error);
-      return interaction.reply({ content: '❌ Une erreur est survenue lors de l\'expulsion.', ephemeral: true });
+      await signalerErreur(interaction, error, 'commande kick');
     }
   }
 };

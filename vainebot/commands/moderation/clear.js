@@ -1,4 +1,6 @@
-const { EmbedBuilder, PermissionFlagsBits } = require('discord.js');
+const { PermissionFlagsBits } = require('discord.js');
+const { succes, erreur, repondre } = require('../../utils/embeds');
+const { signalerErreur } = require('../../utils/logger');
 
 module.exports = {
   name: 'clear',
@@ -13,31 +15,27 @@ module.exports = {
   ],
   async execute(interaction) {
     if (!interaction.isCommand || !interaction.isCommand()) {
-      return interaction.reply({ content: 'Cette commande ne peut être utilisée qu\'en Slash Command.', ephemeral: true }).catch(() => null);
+      return repondre(interaction, erreur('Cette commande marche seulement avec `/clear`.'), { prive: true }).catch(() => null);
     }
 
     if (!interaction.member.permissions.has(PermissionFlagsBits.ManageMessages)) {
-      return interaction.reply({ content: '❌ Accès refusé : Vous n\'avez pas la permission de gérer les messages.', ephemeral: true });
+      return repondre(interaction, erreur('Tu n\'as pas la permission de supprimer des messages.'), { prive: true });
     }
 
     const amount = interaction.options.getInteger('montant');
 
     if (amount < 1 || amount > 100) {
-      return interaction.reply({ content: '⚠️ Veuillez spécifier un montant entre 1 et 100.', ephemeral: true });
+      return repondre(interaction, erreur('Choisis un nombre entre 1 et 100.'), { prive: true });
     }
 
     try {
       const messages = await interaction.channel.bulkDelete(amount, true);
-      const embed = new EmbedBuilder()
-        .setColor('#10b981')
-        .setDescription(`✅ **${messages.size}** messages ont été supprimés.`)
-        .setFooter({ text: 'Vainy Moderation', iconURL: interaction.client.user.displayAvatarURL() });
+      const embed = succes(`Coup de chiffon sur le comptoir. Messages supprimés : **${messages.size}**.`);
 
       const reply = await interaction.reply({ embeds: [embed], fetchReply: true });
       setTimeout(() => reply.delete().catch(() => null), 5000);
     } catch (error) {
-      console.error(error);
-      return interaction.reply({ content: '❌ Une erreur est survenue lors de la suppression des messages.', ephemeral: true });
+      await signalerErreur(interaction, error, 'commande clear');
     }
   }
 };

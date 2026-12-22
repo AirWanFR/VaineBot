@@ -1,10 +1,12 @@
-
 const { askVainy } = require('../../services/aiService');
+const { creerEmbed, erreur, estSlash, repondre } = require('../../utils/embeds');
+const { emoji } = require('../../utils/emojis');
+const { signalerErreur } = require('../../utils/logger');
 
-// Stockage en mémoire de l'historique par utilisateur (ou par salon)
-// Ici on utilise l'ID de l'utilisateur pour un contexte personnalisé
+// Stockage en mémoire de l'historique par utilisateur
 const userHistories = new Map();
 const MAX_HISTORY = 10; // Garder les 10 derniers messages (5 échanges)
+const TAILLE_EMBED = 4000; // Discord limite la description à 4096 caractères
 
 module.exports = {
   name: 'vainy',
@@ -24,48 +26,46 @@ module.exports = {
     }
   ],
 
-  async execute(interaction) {
-    await interaction.deferReply();
+  async execute(ctx, args) {
+    const slash = estSlash(ctx);
+    const prompt = slash ? ctx.options.getString('message') : args.join(' ');
+    const isComplex = slash ? ctx.options.getBoolean('complexe') || false : false;
+    const userId = (ctx.user || ctx.author).id;
 
-    const prompt = interaction.options.getString('message');
-    const isComplex = interaction.options.getBoolean('complexe') || false;
-    const userId = interaction.user.id;
-
-    if (!userHistories.has(userId)) {
-      userHistories.set(userId, []);
+    if (!prompt) {
+      return repondre(ctx, erreur('Dis-moi ce que je te sers : `v!vainy ta question`.'), { prive: true });
     }
 
+    // L'IA peut être lente : on montre tout de suite que Vainy réfléchit
+    let attente;
+    if (slash) await ctx.deferReply();
+    else attente = await repondre(ctx, creerEmbed('vainy').setDescription(`${emoji('vainyreflechit')} Je réfléchis derrière le comptoir…`));
+
+    if (!userHistories.has(userId)) userHistories.set(userId, []);
     const history = userHistories.get(userId);
     history.push({ role: 'user', content: prompt });
+    if (history.length > MAX_HISTORY) history.shift();
 
-    // Limiter la taille de l'historique
-    if (history.length > MAX_HISTORY) {
-      history.shift();
+    let response;
+    try {
+      response = await askVainy(history, isComplex);
+    } catch (err) {
+      history.pop(); // Retirer la question pour éviter un historique corrompu
+      await attente?.delete().catch(() => null);
+      return signalerErreur(ctx, err, 'commande vainy');
     }
 
-    try {
-      const response = await askVainy(history, isComplex);
-      
-      // Ajouter la réponse à l'historique
-      history.push({ role: 'assistant', content: response });
-      if (history.length > MAX_HISTORY) {
-        history.shift();
-      }
+    history.push({ role: 'assistant', content: response });
+    if (history.length > MAX_HISTORY) history.shift();
 
-      if (response.length <= 2000) {
-        await interaction.editReply(response);
-      } else {
-        const chunks = response.match(/[\s\S]{1,1950}/g) || [];
-        await interaction.editReply(chunks[0]);
-        for (let i = 1; i < chunks.length; i++) {
-          await interaction.followUp(chunks[i]);
-        }
-      }
-    } catch (err) {
-      console.error('[Vainy Error]:', err);
-      history.pop(); // Retirer la question si erreur pour éviter un historique corrompu
-      await interaction.editReply('❌ Impossible de joindre le serveur de calcul Vainy.');
+    const embeds = (response.match(new RegExp(`[\\s\\S]{1,${TAILLE_EMBED}}`, 'g')) || ['…'])
+      .map(morceau => creerEmbed('vainy').setDescription(morceau));
+
+    if (slash) await ctx.editReply({ embeds: [embeds[0]] });
+    else await attente.edit({ embeds: [embeds[0]] });
+    for (const embed of embeds.slice(1)) {
+      if (slash) await ctx.followUp({ embeds: [embed] });
+      else await ctx.channel.send({ embeds: [embed] });
     }
   }
 };
-

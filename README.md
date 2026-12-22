@@ -61,7 +61,9 @@ Le bot est organisé de manière modulaire pour faciliter sa maintenance et son 
 
 *   `/commands` : Modules contenant toutes les commandes exécutables par les utilisateurs (catégorisées par dossiers).
 *   `/events` : Écouteurs d'événements Discord (connexion, réception de messages, interactions UI).
-*   `/utils` : Fonctions utilitaires partagées à travers le projet.
+*   `/config` : Identifiants des salons Discord (jamais de recherche par nom).
+*   `/utils` : Fonctions partagées. `embeds.js` porte la charte de La Taverne (couleurs, footer, message d'erreur), `emojis.js` les emojis du serveur.
+*   `/test` : Tests de la charte, sans réseau ni jeton (`npm test`).
 *   `/Ressources` : Assets et fichiers statiques exploités par le bot.
 *   `index.js` : Point d'entrée principal orchestrant les connexions Discord et le serveur d'écoute des données entrantes.
 *   `deploy.js` : Script utilitaire permettant la synchronisation des commandes avec l'API globale Discord.
@@ -80,6 +82,7 @@ Le bot est organisé de manière modulaire pour faciliter sa maintenance et son 
 3. **Configurer l'environnement :**
    Créer un fichier `.env` à la racine et y inclure les variables nécessaires à l'infrastructure (Tokens Discord, URIs de redirection, Clés d'API, etc.).
    Variables obligatoires (sans valeur ici) : `BOT_TOKEN`, `CLIENT_ID`, `GUILD_ID`, `API_KEY`.
+   Variables facultatives : `LOG_CHANNEL_ID` (salon des logs, déjà renseigné par défaut), `SUGGESTIONS_CHANNEL_ID` (sans elle, `/suggestion` est inactive).
 4. **Déployer les commandes :**
    ```bash
    node deploy.js

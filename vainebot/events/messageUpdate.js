@@ -13,7 +13,7 @@ module.exports = {
 **Salon :** <#${oldMessage.channel.id}>
 **Avant :**\n\`\`\`\n${oldMessage.content}\n\`\`\`
 **Après :**\n\`\`\`\n${newMessage.content}\n\`\`\``,
-      '#f1c40f'
+      'annonce'
     );
   }
 };

@@ -6,7 +6,11 @@ const express = require('express');
 const crypto = require('crypto');
 require('dotenv').config();
 
-const { Client, GatewayIntentBits, Collection, ActivityType, REST, Routes, Partials, EmbedBuilder } = require('discord.js');
+const { Client, GatewayIntentBits, Collection, ActivityType, REST, Routes, Partials } = require('discord.js');
+const { salons } = require('./config/discord');
+const { creerEmbed } = require('./utils/embeds');
+const { chargerEmojis, emoji } = require('./utils/emojis');
+const { signalerErreur } = require('./utils/logger');
 
 const app = express();
 // Support des corps de requête JSON
@@ -126,26 +130,26 @@ if (fs.existsSync(eventsPath)) {
 // --- SYSTÈME STATUS LIVE ---
 async function updateLiveStatus() {
     const url = 'https://vainerac.fr';
-    const channelId = '1461113654723219567'; 
-    const channel = await client.channels.fetch(channelId).catch(() => null);
+    const channel = await client.channels.fetch(salons.status).catch(() => null);
     if (!channel) return;
 
-    let siteStatus = { label: '🔴 HORS-LIGNE', color: '#ff0000', emoji: '🚨', latency: '---' };
+    let siteStatus = { label: '🔴 Hors ligne', type: 'erreur', emoji: emoji('attention'), latency: '---' };
     try {
         const start = Date.now();
         await axios.get(url, { timeout: 5000 });
-        siteStatus = { label: '🟢 OPÉRATIONNEL', color: '#00fbff', emoji: '🛰️', latency: `${Date.now() - start}ms` };
-    } catch (e) { siteStatus.latency = 'Échec'; }
+        siteStatus = { label: '🟢 En ligne', type: 'succes', emoji: emoji('check'), latency: `${Date.now() - start}ms` };
+    } catch (e) {
+        siteStatus.latency = 'Échec';
+        console.error(`[Vainy] ${url} injoignable : ${e.message}`);
+    }
 
-    const statusEmbed = new EmbedBuilder()
-        .setColor(siteStatus.color)
-        .setTitle(`${siteStatus.emoji} État du Réseau Vainerac`)
+    const statusEmbed = creerEmbed(siteStatus.type)
+        .setTitle(`${siteStatus.emoji} État de Vainerac.fr`)
         .addFields(
-            { name: 'Statut du Site', value: `\`${siteStatus.label}\``, inline: true },
-            { name: 'Latence Web', value: `\`${siteStatus.latency}\``, inline: true },
-            { name: 'Dernier Scan', value: `<t:${Math.floor(Date.now() / 1000)}:T>`, inline: true }
-        )
-        .setFooter({ text: 'Vainy Auto-Monitoring', iconURL: client.user.displayAvatarURL() });
+            { name: 'Statut', value: `\`${siteStatus.label}\``, inline: true },
+            { name: 'Latence', value: `\`${siteStatus.latency}\``, inline: true },
+            { name: 'Dernier passage', value: `<t:${Math.floor(Date.now() / 1000)}:T>`, inline: true }
+        );
 
     if (!statusMessage) {
         const messages = await channel.messages.fetch({ limit: 10 });
@@ -180,9 +184,9 @@ app.get('/', (req, res) => {
 
 // --- ACTIVITÉS & PRÉSENCE ---
 const activities = [
-  { name: "Vainy, paré au lancement !", type: ActivityType.Custom },
-  { name: "Vainy au rapport !", type: ActivityType.Custom },
-  { name: "Vainerac.fr | Système de sécurité actif", type: ActivityType.Watching },
+  { name: "Vainy est derrière le comptoir", type: ActivityType.Custom },
+  { name: "La Taverne est ouverte", type: ActivityType.Custom },
+  { name: "Vainerac.fr", type: ActivityType.Watching },
   { name: "Vainy | v!help", type: ActivityType.Playing }
 ];
 let activityIndex = 0;
@@ -190,6 +194,11 @@ let activityIndex = 0;
 // --- INITIALISATION READY ---
 client.once('clientReady', (c) => {
   console.log(chalk.bold.magenta(`\n[Vainy] Connecté. Bonjour Erwan.\n`));
+
+  const emojisManquants = chargerEmojis(client);
+  if (emojisManquants.length) {
+    console.warn(chalk.yellow(`[Vainy] Emojis absents, secours Unicode : ${emojisManquants.join(', ')}`));
+  }
 
   setInterval(() => {
     let currentActivity = activities[activityIndex];
@@ -237,7 +246,7 @@ client.once('clientReady', (c) => {
   const rest = new REST({ version: '10' }).setToken(process.env.BOT_TOKEN);
   const slashCommands = client.commands.map(cmd => ({
       name: cmd.name,
-      description: cmd.description || 'Module Vainy',
+      description: cmd.description || 'Commande de Vainy',
       options: cmd.options || []
   }));
 
@@ -257,14 +266,14 @@ client.on('messageCreate', async message => {
 
   if (commandName === 'shutdown' || commandName === 'off') {
     if (message.author.id !== "1282797720934813838") return;
-    await message.reply("🔌 **Vainy se déconnecte.** Au revoir, Erwan.");
+    await message.reply(`${emoji('vainyendormi')} Je ferme la Taverne. À bientôt, Erwan.`);
     process.exit();
   }
 
   const command = client.commands.get(commandName);
   if (command) {
     try { await command.execute(message, args, client); } 
-    catch (err) { message.reply('❌ Erreur d\'exécution du module.'); }
+    catch (err) { await signalerErreur(message, err, `${PREFIX}${commandName}`); }
   }
 });
 
@@ -276,7 +285,7 @@ client.on('interactionCreate', async interaction => {
     try { 
       await command.execute(interaction, [], client); 
     } catch (error) { 
-      await interaction.reply({ content: '❌ Erreur critique.', flags: [64] }).catch(() => null); 
+      await signalerErreur(interaction, error, `/${interaction.commandName}`);
     }
   }
 });
