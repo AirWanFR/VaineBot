@@ -1,12 +1,13 @@
-const { EmbedBuilder } = require('discord.js');
+const { creerEmbed, erreur, repondre } = require('../../utils/embeds');
+const { emoji } = require('../../utils/emojis');
 
 module.exports = {
   name: 'userinfo',
-  description: 'Analyse technique des données d\'un utilisateur',
+  description: 'Affiche la fiche d\'un membre',
   options: [
     {
       name: 'utilisateur',
-      description: 'Cible de l\'analyse',
+      description: 'Le membre à afficher',
       type: 6, // USER
       required: true,
     }
@@ -22,30 +23,27 @@ module.exports = {
     }
 
     if (!user) {
-      return interaction.reply({ content: '❌ Veuillez mentionner un utilisateur (ex: v!userinfo @Pseudo).', ephemeral: true }).catch(() => null);
+      return repondre(interaction, erreur('Dis-moi de qui tu parles : `v!userinfo @Pseudo`.'), { prive: true }).catch(() => null);
     }
 
     const member = await interaction.guild.members.fetch(user.id).catch(() => null);
 
-    const infoEmbed = new EmbedBuilder()
-      .setColor('#00fbff') // Cyan néon Vainy
-      .setTitle(`📡 Rapport d'Analyse : ${user.username}`)
+    const infoEmbed = creerEmbed('annonce')
+      .setTitle(`${emoji('info')} Fiche de ${user.username}`)
       .setThumbnail(user.displayAvatarURL({ dynamic: true }))
       .addFields(
-        { name: '🆔 ID Système', value: `\`${user.id}\``, inline: true },
-        { name: '👤 Identité', value: `${user.tag}`, inline: true },
+        { name: '🆔 Identifiant', value: `\`${user.id}\``, inline: true },
+        { name: '👤 Pseudo', value: `${user.tag}`, inline: true },
         { name: '📅 Inscription Discord', value: `<t:${Math.floor(user.createdTimestamp / 1000)}:f> (<t:${Math.floor(user.createdTimestamp / 1000)}:R>)`, inline: false },
-        { name: '🤖 Type d\'Entité', value: user.bot ? 'Intelligence Artificielle' : 'Utilisateur Humain', inline: true }
+        { name: '🤖 Type', value: user.bot ? 'Bot' : 'Humain', inline: true }
       );
 
     if (member) {
       infoEmbed.addFields(
-        { name: '📥 Arrivée Serveur', value: `<t:${Math.floor(member.joinedTimestamp / 1000)}:f> (<t:${Math.floor(member.joinedTimestamp / 1000)}:R>)`, inline: false },
-        { name: '🎭 Accès Principal', value: `${member.roles.highest}`, inline: true }
+        { name: '📥 Arrivée à la Taverne', value: `<t:${Math.floor(member.joinedTimestamp / 1000)}:f> (<t:${Math.floor(member.joinedTimestamp / 1000)}:R>)`, inline: false },
+        { name: '🎭 Rôle principal', value: `${member.roles.highest}`, inline: true }
       );
     }
-
-    infoEmbed.setFooter({ text: 'Vainy • Rapport d\'Analyse', iconURL: interaction.client.user.displayAvatarURL() }).setTimestamp();
 
     await interaction.reply({ embeds: [infoEmbed] });
   }

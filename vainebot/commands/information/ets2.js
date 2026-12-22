@@ -1,22 +1,20 @@
-const { EmbedBuilder } = require('discord.js');
+const { creerEmbed, repondre } = require('../../utils/embeds');
+const { emoji } = require('../../utils/emojis');
 
 module.exports = {
   name: 'ets2',
-  description: 'Affiche le statut en direct de ma session Euro Truck Simulator 2',
+  description: 'Affiche le statut en direct de la session d\'Erwan sur Euro Truck Simulator 2',
   async execute(interactionOrMessage) {
-    const isInteraction = typeof interactionOrMessage.isCommand === 'function';
-
     // On vérifie si les données existent et si elles sont récentes (moins de 2 minutes)
     if (!global.ets2Data || (Date.now() - global.ets2Data.lastUpdate) > 120000) {
-      const msg = '🚚 **Je ne suis pas en train de jouer à ETS2 actuellement.** (Ou la télémétrie est éteinte).';
-      return isInteraction ? interactionOrMessage.reply(msg) : interactionOrMessage.reply(msg);
+      return repondre(interactionOrMessage, creerEmbed('annonce')
+        .setDescription(`${emoji('vainyendormi')} Le camion d'Erwan est garé devant la Taverne.\nIl ne joue pas, ou la télémétrie est éteinte.`));
     }
 
     const data = global.ets2Data;
 
     // Création de l'Embed
-    const embed = new EmbedBuilder()
-      .setColor('#38bdf8')
+    const embed = creerEmbed('annonce')
       .setTitle('🚚 En direct d\'Euro Truck Simulator 2')
       .setThumbnail('https://upload.wikimedia.org/wikipedia/commons/4/4b/Euro_Truck_Simulator_2_logo.png');
 
@@ -44,13 +42,8 @@ module.exports = {
       embed.addFields({ name: '📦 Livraison', value: 'En balade libre', inline: false });
     }
 
-    embed.setFooter({ text: 'Télémétrie en direct via VaineBot' })
-         .setTimestamp(new Date(data.lastUpdate));
+    embed.setTimestamp(new Date(data.lastUpdate));
 
-    if (isInteraction) {
-      await interactionOrMessage.reply({ embeds: [embed] });
-    } else {
-      await interactionOrMessage.reply({ embeds: [embed] });
-    }
+    await repondre(interactionOrMessage, embed);
   }
 };

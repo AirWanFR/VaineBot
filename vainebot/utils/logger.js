@@ -1,16 +1,31 @@
-const { EmbedBuilder } = require('discord.js');
-require('dotenv').config();
+const { salons } = require('../config/discord');
+const { creerEmbed, erreur, repondre, MESSAGE_ERREUR } = require('./embeds');
 
-module.exports.log = async (client, title, description, color = '#3498db') => {
-  const logChannelId = process.env.LOG_CHANNEL_ID;
-  const channel = await client.channels.fetch(logChannelId).catch(() => null);
-  if (!channel) return;
+const LIMITE_DESCRIPTION = 4096;
 
-  const embed = new EmbedBuilder()
-    .setTitle(title)
-    .setDescription(description)
-    .setColor(color)
-    .setTimestamp();
+// type : 'annonce' | 'vainy' | 'succes' | 'erreur' (voir utils/embeds.js)
+async function log(client, title, description, type = 'annonce') {
+  try {
+    const channel = await client.channels.fetch(salons.logs);
+    if (!channel) return;
+    const embed = creerEmbed(type)
+      .setTitle(title)
+      .setDescription(description.slice(0, LIMITE_DESCRIPTION));
+    await channel.send({ embeds: [embed] });
+  } catch (err) {
+    console.error('[Vainy] Envoi dans le salon de logs impossible :', err.message);
+  }
+}
 
-  await channel.send({ embeds: [embed] });
-};
+// Le détail technique va dans la console et le salon de logs, jamais dans le salon public.
+async function consignerErreur(client, err, contexte) {
+  console.error(`[Vainy] Erreur (${contexte}) :`, err);
+  await log(client, '🛠️ Erreur technique', `**Où :** ${contexte}\n\`\`\`\n${String(err?.message || err).slice(0, 1500)}\n\`\`\``, 'erreur');
+}
+
+async function signalerErreur(ctx, err, contexte) {
+  await repondre(ctx, erreur(MESSAGE_ERREUR), { prive: true }).catch(() => null);
+  await consignerErreur(ctx.client, err, contexte);
+}
+
+module.exports = { log, consignerErreur, signalerErreur };

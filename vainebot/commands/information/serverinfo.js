@@ -1,4 +1,5 @@
-const { EmbedBuilder } = require('discord.js');
+const { creerEmbed } = require('../../utils/embeds');
+const { emoji } = require('../../utils/emojis');
 
 module.exports = {
   name: 'serverinfo',
@@ -9,9 +10,8 @@ module.exports = {
     const guild = interaction.guild;
     const owner = await guild.fetchOwner();
 
-    const embed = new EmbedBuilder()
-      .setColor('#3b82f6')
-      .setTitle(`ℹ️ Informations du serveur : ${guild.name}`)
+    const embed = creerEmbed('annonce')
+      .setTitle(`${emoji('info')} ${guild.name}`)
       .setThumbnail(guild.iconURL({ dynamic: true }))
       .addFields(
         { name: '👑 Propriétaire', value: owner.user.tag, inline: true },
@@ -20,8 +20,7 @@ module.exports = {
         { name: '💬 Salons', value: `${guild.channels.cache.size}`, inline: true },
         { name: '🎭 Rôles', value: `${guild.roles.cache.size}`, inline: true },
         { name: '🌟 Boosts', value: `Niveau ${guild.premiumTier} (${guild.premiumSubscriptionCount || 0} boosts)`, inline: true }
-      )
-      .setFooter({ text: 'Vainy Information', iconURL: interaction.client.user.displayAvatarURL() });
+      );
 
     await interaction.reply({ embeds: [embed] });
   }

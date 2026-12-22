@@ -1,12 +1,12 @@
 const { 
-  EmbedBuilder, 
   ActionRowBuilder, 
   StringSelectMenuBuilder, 
   StringSelectMenuOptionBuilder, 
   ButtonBuilder, 
-  ButtonStyle, 
-  ComponentType 
+  ButtonStyle 
 } = require('discord.js');
+const { creerEmbed, succes, erreur, estSlash, repondre } = require('../../utils/embeds');
+const { emoji } = require('../../utils/emojis');
 
 // Structure temporaire pour stocker les listes en mémoire (s'efface si le bot redémarre)
 // Pour une vraie prod, il faudrait lier ça à une base de données (SQLite, MongoDB...)
@@ -15,47 +15,53 @@ const userTodos = new Map();
 module.exports = {
   name: 'todo',
   description: 'Gère ta Todo List personnelle pour tes projets',
-  async execute(message, args, client) {
-    const userId = message.author.id;
+  options: [
+    {
+      name: 'tache',
+      type: 3, // STRING
+      description: 'La tâche à ajouter (laisse vide pour voir ta liste)',
+      required: false,
+      max_length: 300
+    }
+  ],
+  async execute(ctx, args, client) {
+    const slash = estSlash(ctx);
+    const user = ctx.user || ctx.author;
+    const userId = user.id;
+    const task = (slash ? ctx.options.getString('tache') : args.join(' '))?.trim();
 
     // 1. Gestion des arguments (Ajout de tâche)
-    if (args.length > 0) {
-      const task = args.join(' ');
-      
+    if (task) {
       if (!userTodos.has(userId)) {
         userTodos.set(userId, []);
       }
       
       const list = userTodos.get(userId);
       if (list.length >= 10) {
-        return message.reply('❌ Tu as atteint la limite de 10 tâches. Termines-en d\'abord !');
+        return repondre(ctx, erreur('Ton ardoise est pleine : 10 tâches maximum. Termines-en une d\'abord.'), { prive: true });
       }
 
       list.push({ text: task, done: false });
-      return message.reply(`✅ Tâche ajoutée : "${task}"`);
+      return repondre(ctx, succes(`C'est noté sur ton ardoise : « ${task} »`));
     }
 
     // 2. Affichage de la Todo List interactive
-    const list = userTodos.get(userId) || [];
-
     // Fonction pour générer l'embed et les composants (boutons/menus)
     function generateTodoInterface() {
       const currentList = userTodos.get(userId) || [];
 
-      const embed = new EmbedBuilder()
-        .setTitle(`📝 Todo List de ${message.author.username}`)
-        .setColor('#00FFFF')
-        .setTimestamp();
+      const embed = creerEmbed('annonce')
+        .setTitle(`📝 Ardoise de ${user.username}`);
 
       if (currentList.length === 0) {
-        embed.setDescription('*Ta liste est vide pour le moment. Utilise `!todo [ta tâche]` pour ajouter quelque chose !*');
+        embed.setDescription('Ton ardoise est vide. Ajoute une tâche avec `v!todo ta tâche`.');
         return { embeds: [embed], components: [] };
       }
 
       // Construction du texte de la liste
       let description = '';
       currentList.forEach((item, index) => {
-        description += `${item.done ? '✅' : '⬜'} **${index + 1}.** ${item.done ? `~~${item.text}~~` : item.text}\n`;
+        description += `${item.done ? emoji('check') : '⬜'} **${index + 1}.** ${item.done ? `~~${item.text}~~` : item.text}\n`;
       });
       embed.setDescription(description);
 
@@ -68,7 +74,7 @@ module.exports = {
             new StringSelectMenuOptionBuilder()
               .setLabel(`${index + 1}. ${item.text.substring(0, 20)}`)
               .setValue(index.toString())
-              .setEmoji(item.done ? '⬜' : '✅') // Propose l'inverse de l'état actuel
+              .setEmoji(item.done ? '⬜' : emoji('check')) // Propose l'inverse de l'état actuel
           )
         );
 
@@ -86,7 +92,9 @@ module.exports = {
 
     // Envoi initial de l'interface
     const interfaceData = generateTodoInterface();
-    const response = await message.channel.send(interfaceData);
+    const response = slash
+      ? await ctx.reply({ ...interfaceData, fetchReply: true })
+      : await ctx.channel.send(interfaceData);
 
     // Si la liste est vide, on s'arrête là (pas de composants interactifs)
     if (interfaceData.components.length === 0) return;

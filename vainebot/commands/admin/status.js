@@ -1,20 +1,21 @@
-const { EmbedBuilder } = require('discord.js');
+const { creerEmbed, estSlash } = require('../../utils/embeds');
+const { emoji } = require('../../utils/emojis');
+const { consignerErreur } = require('../../utils/logger');
 const axios = require('axios');
 
 module.exports = {
   name: 'status',
-  description: 'Analyse l\'état opérationnel de vainerac.fr',
+  description: 'Vérifie si vainerac.fr est en ligne',
   async execute(ctx, args, client) {
     const url = 'https://vainerac.fr';
     
-    // Message d'attente pour le côté "analyse en cours"
-    const processingEmbed = new EmbedBuilder()
-      .setColor('#FFA500')
-      .setDescription('📡 **Vainy :** Analyse du serveur web en cours...');
+    const processingEmbed = creerEmbed('annonce')
+      .setDescription(`${emoji('vainyreflechit')} Je vais voir si vainerac.fr répond…`);
     
-    const msg = ctx.reply 
-      ? await ctx.reply({ embeds: [processingEmbed], fetchReply: true }) 
-      : await ctx.channel.send({ embeds: [processingEmbed] });
+    const msg = await ctx.reply({ embeds: [processingEmbed] });
+    const modifier = embed => estSlash(ctx)
+      ? ctx.editReply({ embeds: [embed] })
+      : msg.edit({ embeds: [embed] });
 
     const startTime = Date.now();
 
@@ -22,34 +23,24 @@ module.exports = {
       const response = await axios.get(url, { timeout: 5000 });
       const responseTime = Date.now() - startTime;
 
-      const successEmbed = new EmbedBuilder()
-        .setColor('#00fbff')
-        .setTitle('🌐 État de Vainerac.fr')
+      const successEmbed = creerEmbed('succes')
+        .setTitle(`${emoji('check')} Vainerac.fr est en ligne`)
         .setThumbnail(client.user.displayAvatarURL())
         .addFields(
-          { name: '🔌 Connexion', value: '🟢 **OPÉRATIONNELLE**', inline: true },
-          { name: '⚡ Latence Web', value: `\`${responseTime}ms\``, inline: true },
+          { name: '🔌 Connexion', value: '🟢 En ligne', inline: true },
+          { name: '⚡ Latence', value: `\`${responseTime}ms\``, inline: true },
           { name: '📄 Code HTTP', value: `\`${response.status} OK\``, inline: true }
-        )
-        .setFooter({ text: 'Vainy Monitoring System' })
-        .setTimestamp();
+        );
 
-      if (ctx.editReply) await ctx.editReply({ embeds: [successEmbed] });
-      else await msg.edit({ embeds: [successEmbed] });
+      await modifier(successEmbed);
 
     } catch (error) {
-      const errorEmbed = new EmbedBuilder()
-        .setColor('#ff0000')
-        .setTitle('⚠️ ALERTE SYSTÈME')
-        .setDescription(`**Vainy** ne parvient pas à joindre **vainerac.fr**.`)
-        .addFields(
-          { name: 'Erreur détectée', value: `\`${error.message}\`` }
-        )
-        .setFooter({ text: 'Vainy Emergency Protocol' })
-        .setTimestamp();
+      const errorEmbed = creerEmbed('erreur')
+        .setTitle(`${emoji('attention')} Vainerac.fr ne répond pas`)
+        .setDescription('La porte reste fermée. Réessaie dans un instant.');
 
-      if (ctx.editReply) await ctx.editReply({ embeds: [errorEmbed] });
-      else await msg.edit({ embeds: [errorEmbed] });
+      await modifier(errorEmbed);
+      await consignerErreur(client, error, 'commande status');
     }
   }
 };

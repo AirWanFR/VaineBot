@@ -1,4 +1,7 @@
-const { EmbedBuilder, AttachmentBuilder } = require('discord.js');
+const { AttachmentBuilder } = require('discord.js');
+const { creerEmbed, erreur, repondre } = require('../../utils/embeds');
+const { emoji } = require('../../utils/emojis');
+const { signalerErreur } = require('../../utils/logger');
 const AdmZip = require('adm-zip');
 const fs = require('fs');
 const path = require('path');
@@ -9,10 +12,10 @@ module.exports = {
   async execute(ctx, args, client) {
     // Sécurité : Uniquement toi
     if (ctx.user?.id !== "1282797720934813838" && ctx.author?.id !== "1282797720934813838") {
-      return ctx.reply({ content: "❌ Accès restreint. Seul Erwan peut déclencher une sauvegarde.", ephemeral: true });
+      return repondre(ctx, erreur('Seul Erwan peut lancer une sauvegarde.'), { prive: true });
     }
 
-    const msg = ctx.reply ? await ctx.reply("📦 Initialisation de la sauvegarde...") : await ctx.channel.send("📦 Initialisation...");
+    await repondre(ctx, creerEmbed('annonce').setDescription(`${emoji('maintenance')} Je prépare la sauvegarde…`));
 
     try {
       const zip = new AdmZip();
@@ -38,19 +41,15 @@ module.exports = {
       const buffer = zip.toBuffer();
       const attachment = new AttachmentBuilder(buffer, { name: backupName });
 
-      const successEmbed = new EmbedBuilder()
-        .setColor('#00fbff')
-        .setTitle('🗄️ Sauvegarde Terminée')
-        .setDescription(`Le code source de **Vainy** a été compressé avec succès.`)
-        .addFields({ name: 'Fichier', value: `\`${backupName}\`` })
-        .setTimestamp();
+      const successEmbed = creerEmbed('succes')
+        .setTitle(`${emoji('check')} Sauvegarde terminée`)
+        .setDescription('L\'archive est rangée à la cave.')
+        .addFields({ name: 'Fichier', value: `\`${backupName}\`` });
 
       await ctx.channel.send({ embeds: [successEmbed], files: [attachment] });
 
     } catch (error) {
-      console.error(error);
-      const errorMsg = "❌ Erreur lors de la compression.";
-      ctx.editReply ? await ctx.editReply(errorMsg) : await ctx.channel.send(errorMsg);
+      await signalerErreur(ctx, error, 'commande backup');
     }
   }
 };

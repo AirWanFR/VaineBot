@@ -5,9 +5,9 @@ module.exports = {
   async execute(member, client) {
     await log(
       client,
-      '👋 Nouveau membre',
-      `🔹 ${member.user.tag} (\`${member.id}\`) a rejoint le serveur.`,
-      '#2ecc71'
+      '👋 Nouvelle tête à la Taverne',
+      `${member.user.tag} (\`${member.id}\`) a rejoint le serveur.`,
+      'succes'
     );
   }
 };

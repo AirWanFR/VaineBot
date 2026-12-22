@@ -1,15 +1,18 @@
 const {
-  EmbedBuilder,
   ActionRowBuilder,
   ButtonBuilder,
   ButtonStyle,
   ComponentType,
   PermissionsBitField
 } = require('discord.js');
+const { creerEmbed, erreur, estSlash, repondre } = require('../../utils/embeds');
+const { emoji } = require('../../utils/emojis');
+
+const BOUTONS_PAR_LIGNE = 5; // Limite de Discord
 
 module.exports = {
   name: 'help',
-  description: 'Accès aux bases de données Vainy par sections',
+  description: 'Affiche les commandes de Vainy, par section',
 
   async execute(ctx, args, client) {
     const ignoredCommands = ['reload', 'eval', 'secret', 'shutdown', '.*'];
@@ -45,7 +48,7 @@ module.exports = {
     
     // Sécurité si aucune commande n'est visible
     if (categoryKeys.length === 0) {
-      return ctx.reply({ content: "⚠️ Aucune base de données accessible pour votre profil.", ephemeral: true });
+      return repondre(ctx, erreur('Aucune commande n\'est ouverte à ton rôle.'), { prive: true });
     }
 
     let currentCatIndex = 0;
@@ -61,32 +64,28 @@ module.exports = {
       const end = start + COMMANDS_PER_PAGE;
       const paginatedCmds = allCmds.slice(start, end).join('\n\n');
 
-      return new EmbedBuilder()
-        .setColor('#00fbff')
-        .setTitle(`🛰️ Vainy | DATABASE : ${categoryName.toUpperCase()}`)
+      return creerEmbed('annonce')
+        .setTitle(`${emoji('info')} La carte de la Taverne : ${categoryName}`)
         .setThumbnail(client.user.displayAvatarURL())
-        .setDescription(`>>> Bonjour <@${authorId}>. Accès autorisé au module **${categoryName}**.\n\n${paginatedCmds}`)
+        .setDescription(`>>> Salut <@${authorId}>, voici ce que je peux te servir.\n\n${paginatedCmds}`)
         .addFields(
           { name: '📂 Section', value: `\`${catIdx + 1} / ${categoryKeys.length}\``, inline: true },
           { name: '📄 Page', value: `\`${pageIdx + 1} / ${totalPages}\``, inline: true }
-        )
-        .setFooter({ text: 'Vainy • Page d\'aide', iconURL: client.user.displayAvatarURL() })
-        .setTimestamp();
+        );
     };
 
     const generateComponents = (catIdx, pageIdx) => {
       const rows = [];
-      const sectionRow = new ActionRowBuilder();
 
       categoryKeys.forEach((cat, index) => {
-        sectionRow.addComponents(
+        if (index % BOUTONS_PAR_LIGNE === 0) rows.push(new ActionRowBuilder());
+        rows.at(-1).addComponents(
           new ButtonBuilder()
             .setCustomId(`cat_${index}`)
             .setLabel(cat.charAt(0).toUpperCase() + cat.slice(1))
             .setStyle(index === catIdx ? ButtonStyle.Primary : ButtonStyle.Secondary)
         );
       });
-      rows.push(sectionRow);
 
       const totalPages = Math.ceil(categoriesMap[categoryKeys[catIdx]].length / COMMANDS_PER_PAGE);
       if (totalPages > 1) {
@@ -108,7 +107,7 @@ module.exports = {
       fetchReply: true 
     };
 
-    const message = ctx.isCommand?.() ? await ctx.reply(payload) : await ctx.channel.send(payload);
+    const message = estSlash(ctx) ? await ctx.reply(payload) : await ctx.channel.send(payload);
 
     const collector = message.createMessageComponentCollector({
       componentType: ComponentType.Button,
@@ -116,7 +115,7 @@ module.exports = {
     });
 
     collector.on('collect', async i => {
-      if (i.user.id !== authorId) return i.reply({ content: "⚠️ Accès refusé. Interface verrouillée sur l'émetteur original.", ephemeral: true });
+      if (i.user.id !== authorId) return i.reply({ embeds: [erreur('Cette carte n\'est pas la tienne. Tape `v!help` pour ouvrir la tienne.')], ephemeral: true });
 
       if (i.customId.startsWith('cat_')) {
         currentCatIndex = parseInt(i.customId.split('_')[1]);

@@ -9,7 +9,7 @@ module.exports = {
       client,
       '🗑️ Message supprimé',
       `**Auteur :** ${message.author.tag} (\`${message.author.id}\`)\n**Salon :** <#${message.channel.id}>\n**Contenu :**\n\`\`\`\n${message.content || 'Aucun texte'}\n\`\`\``,
-      '#e74c3c'
+      'erreur'
     );
   }
 };

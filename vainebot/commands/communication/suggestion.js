@@ -1,4 +1,5 @@
-const { EmbedBuilder } = require('discord.js');
+const { salons } = require('../../config/discord');
+const { creerEmbed, succes, erreur, estSlash, repondre } = require('../../utils/embeds');
 
 module.exports = {
   name: 'suggestion',
@@ -12,37 +13,25 @@ module.exports = {
     }
   ],
   async execute(ctx, args, client) {
-    let contenu;
-
-    if (ctx.isCommand?.()) {
-      // Slash command
-      contenu = ctx.options.getString('contenu');
-    } else if (ctx.content) {
-      // Commande texte type "cn!suggestion blabla"
-      contenu = args.join(' ');
-    }
+    const contenu = estSlash(ctx) ? ctx.options.getString('contenu') : args.join(' ');
 
     if (!contenu || contenu.length < 3) {
-      return ctx.reply?.('❌ Merci de fournir une suggestion valable.') || ctx.channel.send('❌ Merci de fournir une suggestion valable.');
+      return repondre(ctx, erreur('Ta suggestion est trop courte. Donne-moi un peu plus de détails.'), { prive: true });
     }
 
-    const embed = new EmbedBuilder()
+    if (!salons.suggestions) {
+      return repondre(ctx, erreur('Le salon des suggestions n\'est pas encore configuré. Préviens un Garde.'), { prive: true });
+    }
+
+    const auteur = ctx.user || ctx.author;
+    const embed = creerEmbed('annonce')
+      .setAuthor({ name: `Suggestion de ${auteur.tag}`, iconURL: auteur.displayAvatarURL() })
       .setTitle('💡 Nouvelle suggestion')
-      .setDescription(contenu)
-      .setColor('#00AEFF')
-      .setFooter({ text: `Suggestion de ${ctx.user?.tag || ctx.author.tag}`, iconURL: ctx.user?.displayAvatarURL() || ctx.author.displayAvatarURL() })
-      .setTimestamp();
+      .setDescription(contenu);
 
-    const suggestionsChannel = ctx.guild.channels.cache.find(ch => ch.name === '💡・suggestions-reçus');
-
-    if (suggestionsChannel) {
-      await suggestionsChannel.send({ embeds: [embed] });
-      if (ctx.reply) await ctx.reply({ content: '✅ Suggestion envoyée !', ephemeral: true });
-      else ctx.channel.send('✅ Suggestion envoyée !');
-    } else {
-      const warning = '⚠️ Le salon `#suggestions` est introuvable.';
-      if (ctx.reply) await ctx.reply({ content: warning, ephemeral: true });
-      else ctx.channel.send(warning);
-    }
+    // Salon supprimé ou inaccessible : l'erreur remonte à index.js, qui la consigne
+    const salon = await client.channels.fetch(salons.suggestions);
+    await salon.send({ embeds: [embed] });
+    await repondre(ctx, succes('Suggestion envoyée. Merci, je la pose sur le comptoir !'), { prive: true });
   }
 };

@@ -1,4 +1,4 @@
-const { EmbedBuilder } = require('discord.js');
+const { creerEmbed } = require('../../utils/embeds');
 
 module.exports = {
   name: 'avatar',
@@ -6,7 +6,7 @@ module.exports = {
   options: [
     {
       name: 'utilisateur',
-      description: 'L\'utilisateur dont vous souhaitez voir l\'avatar',
+      description: 'L\'utilisateur dont tu veux voir l\'avatar',
       type: 6, // USER
       required: false,
     }
@@ -21,16 +21,10 @@ module.exports = {
       user = interaction.mentions.users.first() || interaction.author;
     }
 
-    const embed = new EmbedBuilder()
-      .setColor('#a855f7')
+    const embed = creerEmbed('annonce')
       .setTitle(`🖼️ Avatar de ${user.username}`)
-      .setImage(user.displayAvatarURL({ dynamic: true, size: 1024 }))
-      .setFooter({ text: 'Vainy Information', iconURL: interaction.client.user.displayAvatarURL() });
+      .setImage(user.displayAvatarURL({ dynamic: true, size: 1024 }));
 
-    if (isInteraction) {
-      await interaction.reply({ embeds: [embed] });
-    } else {
-      await interaction.reply({ embeds: [embed] });
-    }
+    await interaction.reply({ embeds: [embed] });
   }
 };

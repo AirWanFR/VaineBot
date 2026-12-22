@@ -6,8 +6,8 @@ module.exports = {
     await log(
       client,
       '👋 Départ',
-      `🔹 ${member.user.tag} (\`${member.id}\`) a quitté le serveur.`,
-      '#e67e22'
+      `${member.user.tag} (\`${member.id}\`) a quitté le serveur.`,
+      'annonce'
     );
   }
 };
