@@ -84,7 +84,7 @@ function verifierCharte(envois) {
 }
 
 test('couleurs de la charte', () => {
-  assert.deepEqual(COULEURS, { annonce: '#E8A33D', escanor: '#A78BFA', succes: '#6F8F4E', erreur: '#9C3A47' });
+  assert.deepEqual(COULEURS, { annonce: '#E8A33D', mimir: '#A78BFA', succes: '#6F8F4E', erreur: '#9C3A47' });
   assert.throws(() => creerEmbed('cyan'));
 });
 
@@ -133,12 +133,12 @@ test('/annonce : titre, ambre, auteur', async () => {
   assert.equal(e.author.name, 'Par Test');
 });
 
-test('/escanor : violet, réponse longue découpée', async () => {
+test('/mimir : violet, réponse longue découpée', async () => {
   const { ctx, client, publics } = contexte({ slash: true, options });
-  await commandes.get('escanor').execute(ctx, [], client);
+  await commandes.get('mimir').execute(ctx, [], client);
   const embeds = embedsDe(publics);
   assert.equal(embeds.length, 2);
-  assert.ok(embeds.every(e => e.color === couleur(COULEURS.escanor)));
+  assert.ok(embeds.every(e => e.color === couleur(COULEURS.mimir)));
 });
 
 test('v!help : 5 boutons par ligne au maximum pour le staff', async () => {
@@ -162,7 +162,7 @@ test('erreur : message simple dans le salon, détail dans les logs', async () =>
   try {
     for (const slash of [true, false]) {
       const { ctx, client, publics, logs } = contexte({ slash, options });
-      await commandes.get('escanor').execute(ctx, ['Bonjour'], client);
+      await commandes.get('mimir').execute(ctx, ['Bonjour'], client);
       assert.ok(JSON.stringify(publics).includes(MESSAGE_ERREUR));
       assert.ok(!JSON.stringify(publics).includes('DETAIL_TECHNIQUE'));
       assert.ok(JSON.stringify(logs).includes('DETAIL_TECHNIQUE'));

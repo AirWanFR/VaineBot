@@ -3,7 +3,7 @@ const { creerEmbed, erreur, repondre, MESSAGE_ERREUR } = require('./embeds');
 
 const LIMITE_DESCRIPTION = 4096;
 
-// type : 'annonce' | 'escanor' | 'succes' | 'erreur' (voir utils/embeds.js)
+// type : 'annonce' | 'mimir' | 'succes' | 'erreur' (voir utils/embeds.js)
 async function log(client, title, description, type = 'annonce') {
   try {
     const channel = await client.channels.fetch(salons.logs);

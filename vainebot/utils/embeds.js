@@ -4,7 +4,7 @@ const { emoji } = require('./emojis');
 
 const COULEURS = {
   annonce: '#E8A33D', // ambre : annonces, accueil, aide, informations
-  escanor: '#A78BFA', // violet : réponses d'Escanor
+  mimir: '#A78BFA',   // violet : réponses de Mimir, l'IA
   succes: '#6F8F4E',  // vert houblon
   erreur: '#9C3A47'   // rouge vin : erreurs et alertes
 };
