@@ -1,4 +1,4 @@
-# Vainy (VaineBot) 🤖
+# Escanor (VaineBot) 🤖
 
 <div align="center">
   <i>Le bot Discord multifonction exclusif à l'écosystème Vainerac.fr</i>
@@ -20,7 +20,7 @@
 
 ## 📖 À Propos du Projet
 
-**Vainy** (ou VaineBot) est un assistant numérique complet développé sur mesure pour gérer et dynamiser la communauté **Vainerac.fr**. Bien plus qu'un simple bot de modération, il agit comme une véritable passerelle intelligente entre le serveur Discord communautaire, le site web officiel, et des applications tierces en temps réel.
+**Escanor** (anciennement Vainy ou VaineBot) est un assistant numérique complet développé sur mesure pour gérer et dynamiser la communauté **Vainerac.fr**. Bien plus qu'un simple bot de modération, il agit comme une véritable passerelle intelligente entre le serveur Discord communautaire, le site web officiel, et des applications tierces en temps réel.
 
 Ce projet a été conçu pour automatiser les tâches administratives lourdes, sécuriser les accès à la communauté, et offrir une expérience utilisateur enrichie et immersive.
 

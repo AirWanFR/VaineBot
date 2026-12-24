@@ -34,7 +34,7 @@ ets2App.use(express.json({ limit: '50mb' }));
 // --- DONNÉES ETS2 ---
 global.ets2Data = null;
 
-// --- CONFIGURATION VAINY ---
+// --- CONFIGURATION ESCANOR ---
 const PREFIX = 'v!'; 
 const client = new Client({
   intents: [
@@ -73,19 +73,19 @@ async function syncDiscordRoles(guildMember, userPerms) {
         try {
             if (hasPerm && !hasRole) {
                 await guildMember.roles.add(roleId);
-                console.log(chalk.green(`[Vainy] + Rôle : ${roleId} -> ${guildMember.user.tag}`));
+                console.log(chalk.green(`[Escanor] + Rôle : ${roleId} -> ${guildMember.user.tag}`));
             } else if (!hasPerm && hasRole) {
                 await guildMember.roles.remove(roleId);
-                console.log(chalk.yellow(`[Vainy] - Rôle : ${roleId} -> ${guildMember.user.tag}`));
+                console.log(chalk.yellow(`[Escanor] - Rôle : ${roleId} -> ${guildMember.user.tag}`));
             }
         } catch (e) {
-            console.error(chalk.red(`[Vainy] Erreur rôle (${roleId}): ${e.message}`));
+            console.error(chalk.red(`[Escanor] Erreur rôle (${roleId}): ${e.message}`));
         }
     }
 }
 
 // --- CHARGEMENT DES MODULES (Commandes & Événements) ---
-console.log(chalk.blue('🔍 Vainy : Initialisation des modules...'));
+console.log(chalk.blue('🔍 Escanor : Initialisation des modules...'));
 
 const loadCommands = (dir) => {
   const files = fs.readdirSync(dir, { withFileTypes: true });
@@ -140,7 +140,7 @@ async function updateLiveStatus() {
         siteStatus = { label: '🟢 En ligne', type: 'succes', emoji: emoji('check'), latency: `${Date.now() - start}ms` };
     } catch (e) {
         siteStatus.latency = 'Échec';
-        console.error(`[Vainy] ${url} injoignable : ${e.message}`);
+        console.error(`[Escanor] ${url} injoignable : ${e.message}`);
     }
 
     const statusEmbed = creerEmbed(siteStatus.type)
@@ -179,25 +179,25 @@ ets2App.listen(ETS2_PORT, '0.0.0.0', () => {
 });
 
 app.get('/', (req, res) => {
-    res.send(`<body style="background:#0f172a;color:white;display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;text-align:center;"><div><h1>Vainy | Vainerac.fr</h1><p>Système de sécurité et d'authentification actif.</p></div></body>`);
+    res.send(`<body style="background:#0f172a;color:white;display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;text-align:center;"><div><h1>Escanor | Vainerac.fr</h1><p>Système de sécurité et d'authentification actif.</p></div></body>`);
 });
 
 // --- ACTIVITÉS & PRÉSENCE ---
 const activities = [
-  { name: "Vainy est derrière le comptoir", type: ActivityType.Custom },
+  { name: "Escanor est derrière le comptoir", type: ActivityType.Custom },
   { name: "La Taverne est ouverte", type: ActivityType.Custom },
   { name: "Vainerac.fr", type: ActivityType.Watching },
-  { name: "Vainy | v!help", type: ActivityType.Playing }
+  { name: "Escanor | v!help", type: ActivityType.Playing }
 ];
 let activityIndex = 0;
 
 // --- INITIALISATION READY ---
 client.once('clientReady', (c) => {
-  console.log(chalk.bold.magenta(`\n[Vainy] Connecté. Bonjour Erwan.\n`));
+  console.log(chalk.bold.magenta(`\n[Escanor] Connecté. Bonjour Erwan.\n`));
 
   const emojisManquants = chargerEmojis(client);
   if (emojisManquants.length) {
-    console.warn(chalk.yellow(`[Vainy] Emojis absents, secours Unicode : ${emojisManquants.join(', ')}`));
+    console.warn(chalk.yellow(`[Escanor] Emojis absents, secours Unicode : ${emojisManquants.join(', ')}`));
   }
 
   setInterval(() => {
@@ -246,7 +246,7 @@ client.once('clientReady', (c) => {
   const rest = new REST({ version: '10' }).setToken(process.env.BOT_TOKEN);
   const slashCommands = client.commands.map(cmd => ({
       name: cmd.name,
-      description: cmd.description || 'Commande de Vainy',
+      description: cmd.description || 'Commande d\'Escanor',
       options: cmd.options || []
   }));
 

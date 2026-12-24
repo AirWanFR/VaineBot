@@ -1,3 +1,4 @@
+// Les emojis « vainy… » gardent le nom qu'ils ont sur le serveur Discord.
 // Emojis du serveur, retrouvés par nom au démarrage, avec un secours Unicode.
 const SECOURS = {
   vainyneutre: '🙂',

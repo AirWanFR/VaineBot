@@ -5,7 +5,7 @@ const OLLAMA_HOST = process.env.OLLAMA_HOST || 'http://19.99.99.200:11434';
  * @param {Array<{role: string, content: string}>} messages
  * @param {boolean} isComplex - Bascule sur le modèle 7B si true
  */
-async function askVainy(messages, isComplex = false) {
+async function askEscanor(messages, isComplex = false) {
   const model = isComplex 
     ? (process.env.COMPLEX_AI_MODEL || 'qwen2.5:7b') 
     : (process.env.DEFAULT_AI_MODEL || 'llama3.2:3b');
@@ -15,7 +15,7 @@ async function askVainy(messages, isComplex = false) {
     messages: [
       {
         role: 'system',
-        content: 'Tu es Vainy, l\'assistant du serveur Discord La Taverne. Réponds toujours en français, tutoie ton interlocuteur et fais des phrases courtes. Sois chaleureux, exact et utile. Utilise au maximum une métaphore de taverne par message.'
+        content: 'Tu es Escanor, l\'assistant du serveur Discord La Taverne. Réponds toujours en français, tutoie ton interlocuteur et fais des phrases courtes. Sois chaleureux, exact et utile. Utilise au maximum une métaphore de taverne par message.'
       },
       ...messages
     ],
@@ -36,5 +36,5 @@ async function askVainy(messages, isComplex = false) {
   return data.message.content;
 }
 
-module.exports = { askVainy };
+module.exports = { askEscanor };
 

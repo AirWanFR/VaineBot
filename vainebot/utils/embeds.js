@@ -4,11 +4,11 @@ const { emoji } = require('./emojis');
 
 const COULEURS = {
   annonce: '#E8A33D', // ambre : annonces, accueil, aide, informations
-  vainy: '#A78BFA',   // violet : réponses de Vainy
+  escanor: '#A78BFA', // violet : réponses d'Escanor
   succes: '#6F8F4E',  // vert houblon
   erreur: '#9C3A47'   // rouge vin : erreurs et alertes
 };
-const FOOTER = 'Vainy • La Taverne';
+const FOOTER = 'Escanor • La Taverne';
 const MESSAGE_ERREUR = 'Oups, j\'ai renversé la chope. Réessaie dans un instant.';
 
 function creerEmbed(type = 'annonce') {
