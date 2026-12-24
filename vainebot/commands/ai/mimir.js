@@ -1,4 +1,4 @@
-const { askVainy } = require('../../services/aiService');
+const { askMimir } = require('../../services/aiService');
 const { creerEmbed, erreur, estSlash, repondre } = require('../../utils/embeds');
 const { emoji } = require('../../utils/emojis');
 const { signalerErreur } = require('../../utils/logger');
@@ -9,8 +9,8 @@ const MAX_HISTORY = 10; // Garder les 10 derniers messages (5 échanges)
 const TAILLE_EMBED = 4000; // Discord limite la description à 4096 caractères
 
 module.exports = {
-  name: 'vainy',
-  description: 'Parler avec Vainy',
+  name: 'mimir',
+  description: 'Parler avec Mimir',
   options: [
     {
       name: 'message',
@@ -33,13 +33,13 @@ module.exports = {
     const userId = (ctx.user || ctx.author).id;
 
     if (!prompt) {
-      return repondre(ctx, erreur('Dis-moi ce que je te sers : `v!vainy ta question`.'), { prive: true });
+      return repondre(ctx, erreur('Dis-moi ce que je te sers : `v!mimir ta question`.'), { prive: true });
     }
 
-    // L'IA peut être lente : on montre tout de suite que Vainy réfléchit
+    // L'IA peut être lente : on montre tout de suite que Mimir réfléchit
     let attente;
     if (slash) await ctx.deferReply();
-    else attente = await repondre(ctx, creerEmbed('vainy').setDescription(`${emoji('vainyreflechit')} Je réfléchis derrière le comptoir…`));
+    else attente = await repondre(ctx, creerEmbed('mimir').setDescription(`${emoji('vainyreflechit')} Je réfléchis derrière le comptoir…`));
 
     if (!userHistories.has(userId)) userHistories.set(userId, []);
     const history = userHistories.get(userId);
@@ -48,18 +48,18 @@ module.exports = {
 
     let response;
     try {
-      response = await askVainy(history, isComplex);
+      response = await askMimir(history, isComplex);
     } catch (err) {
       history.pop(); // Retirer la question pour éviter un historique corrompu
       await attente?.delete().catch(() => null);
-      return signalerErreur(ctx, err, 'commande vainy');
+      return signalerErreur(ctx, err, 'commande mimir');
     }
 
     history.push({ role: 'assistant', content: response });
     if (history.length > MAX_HISTORY) history.shift();
 
     const embeds = (response.match(new RegExp(`[\\s\\S]{1,${TAILLE_EMBED}}`, 'g')) || ['…'])
-      .map(morceau => creerEmbed('vainy').setDescription(morceau));
+      .map(morceau => creerEmbed('mimir').setDescription(morceau));
 
     if (slash) await ctx.editReply({ embeds: [embeds[0]] });
     else await attente.edit({ embeds: [embeds[0]] });

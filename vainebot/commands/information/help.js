@@ -12,7 +12,7 @@ const BOUTONS_PAR_LIGNE = 5; // Limite de Discord
 
 module.exports = {
   name: 'help',
-  description: 'Affiche les commandes de Vainy, par section',
+  description: 'Affiche les commandes d\'Escanor, par section',
 
   async execute(ctx, args, client) {
     const ignoredCommands = ['reload', 'eval', 'secret', 'shutdown', '.*'];
