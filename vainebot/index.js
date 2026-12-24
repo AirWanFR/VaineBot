@@ -11,6 +11,7 @@ const { salons } = require('./config/discord');
 const { creerEmbed } = require('./utils/embeds');
 const { chargerEmojis, emoji } = require('./utils/emojis');
 const { signalerErreur } = require('./utils/logger');
+const { demarrerBrief } = require('./services/brief');
 
 const app = express();
 // Support des corps de requête JSON
@@ -224,6 +225,7 @@ client.once('clientReady', (c) => {
 
   updateLiveStatus();
   setInterval(updateLiveStatus, 60000);
+  demarrerBrief(client);
 
   // API de synchronisation pour le Panel Admin
   app.get('/api/sync', async (req, res) => {

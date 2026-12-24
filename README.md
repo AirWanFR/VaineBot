@@ -37,6 +37,9 @@ Ce projet a été conçu pour automatiser les tâches administratives lourdes, s
 *   **📡 Monitoring et Alertes en Direct :** 
     * Surveillance continue de l'état des services web (latence, statut de disponibilité opérationnelle).
     * Diffusion d'alertes automatiques et maintien d'un tableau de bord de statut actualisé en direct sur Discord.
+*   **🗓️ Assistant personnel (propriétaire seulement) :**
+    * `/agenda`, `/taches`, `/budget` et `/note`, avec des réponses visibles de lui seul, lues depuis [Utgard](https://github.com/AirWanFR/Utgard).
+    * Point du matin en message privé : agenda du jour et tâches en retard.
 *   **⚙️ Architecture de Commandes Hybride :** 
     * Support des Slash Commands `/` interactives pour une navigation moderne.
     * Maintien des commandes classiques par préfixe pour des actions d'administration rapides.
@@ -83,6 +86,7 @@ Le bot est organisé de manière modulaire pour faciliter sa maintenance et son 
    Créer un fichier `.env` à la racine et y inclure les variables nécessaires à l'infrastructure (Tokens Discord, URIs de redirection, Clés d'API, etc.).
    Variables obligatoires (sans valeur ici) : `BOT_TOKEN`, `CLIENT_ID`, `GUILD_ID`, `API_KEY`.
    Variables facultatives : `LOG_CHANNEL_ID` (salon des logs, déjà renseigné par défaut), `SUGGESTIONS_CHANNEL_ID` (sans elle, `/suggestion` est inactive).
+   Assistant personnel (facultatif) : `UTGARD_URL` (adresse Tailscale du PC, port 4748), `UTGARD_TOKEN` (contenu du fichier `.mobile-token` d'Utgard) et `BRIEF_HEURE` (`07:30` par défaut, `off` pour couper). Utgard doit être lancé avec `"mobile": true`.
 4. **Déployer les commandes :**
    ```bash
    node deploy.js
