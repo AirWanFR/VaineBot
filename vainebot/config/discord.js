@@ -3,6 +3,8 @@
 require('dotenv').config();
 
 module.exports = {
+  // Seul ce compte accède aux commandes personnelles et aux fonctions d'administration.
+  proprietaire: '1282797720934813838',
   salons: {
     annonces: '1285950634411163809',      // 📣│annonces (référence : /annonce publie dans le salon courant)
     logs: process.env.LOG_CHANNEL_ID || '1326690482902007859', // 🛠️│log-vainy
