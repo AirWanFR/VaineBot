@@ -25,4 +25,5 @@ COPY --chown=node:node . .
 # Express (API et site) écoute sur le port 3000
 EXPOSE 3000
 
-CMD ["node", "index.js"]
+# --max-semi-space-size=2 : réduit la mémoire réservée aux objets temporaires (petit VPS)
+CMD ["node", "--max-semi-space-size=2", "index.js"]
